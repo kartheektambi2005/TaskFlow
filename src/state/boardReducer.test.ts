@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boardReducer, createInitialState } from './boardReducer';
+import { appReducer, createInitialState } from './boardReducer';
 import type { AppState } from '../types';
 
 function stateWithColumns(): AppState {
@@ -22,9 +22,9 @@ function stateWithColumns(): AppState {
   });
 }
 
-describe('boardReducer: columns', () => {
+describe('appReducer: columns', () => {
   it('adds a column with a trimmed title', () => {
-    const next = boardReducer(stateWithColumns(), {
+    const next = appReducer(stateWithColumns(), {
       type: 'ADD_COLUMN',
       id: 'c',
       title: '  Review ',
@@ -34,11 +34,11 @@ describe('boardReducer: columns', () => {
 
   it('ignores a blank column title', () => {
     const state = stateWithColumns();
-    expect(boardReducer(state, { type: 'ADD_COLUMN', id: 'c', title: '   ' })).toBe(state);
+    expect(appReducer(state, { type: 'ADD_COLUMN', id: 'c', title: '   ' })).toBe(state);
   });
 
   it('renames a column', () => {
-    const next = boardReducer(stateWithColumns(), {
+    const next = appReducer(stateWithColumns(), {
       type: 'RENAME_COLUMN',
       columnId: 'b',
       title: 'Blocked',
@@ -47,13 +47,13 @@ describe('boardReducer: columns', () => {
   });
 
   it('deletes a column and the cards inside it', () => {
-    const next = boardReducer(stateWithColumns(), { type: 'DELETE_COLUMN', columnId: 'a' });
+    const next = appReducer(stateWithColumns(), { type: 'DELETE_COLUMN', columnId: 'a' });
     expect(next.board.columns.map((c) => c.id)).toEqual(['b']);
     expect(next.board.cards).toEqual({});
   });
 });
 
-describe('boardReducer: cards', () => {
+describe('appReducer: cards', () => {
   const newCard = {
     id: 'c2',
     createdAt: 1,
@@ -65,7 +65,7 @@ describe('boardReducer: cards', () => {
   };
 
   it('adds a sanitized card to the end of a column', () => {
-    const next = boardReducer(stateWithColumns(), {
+    const next = appReducer(stateWithColumns(), {
       type: 'ADD_CARD',
       columnId: 'a',
       card: newCard,
@@ -77,14 +77,14 @@ describe('boardReducer: cards', () => {
 
   it('ignores a card for an unknown column or with an empty title', () => {
     const state = stateWithColumns();
-    expect(boardReducer(state, { type: 'ADD_CARD', columnId: 'zzz', card: newCard })).toBe(state);
+    expect(appReducer(state, { type: 'ADD_CARD', columnId: 'zzz', card: newCard })).toBe(state);
     expect(
-      boardReducer(state, { type: 'ADD_CARD', columnId: 'a', card: { ...newCard, title: ' ' } }),
+      appReducer(state, { type: 'ADD_CARD', columnId: 'a', card: { ...newCard, title: ' ' } }),
     ).toBe(state);
   });
 
   it('updates a card but keeps its id and createdAt', () => {
-    const next = boardReducer(stateWithColumns(), {
+    const next = appReducer(stateWithColumns(), {
       type: 'UPDATE_CARD',
       cardId: 'c1',
       changes: { title: 'Edited', description: 'd', priority: 'medium', dueDate: null, labels: [] },
@@ -93,7 +93,7 @@ describe('boardReducer: cards', () => {
   });
 
   it('deletes a card from its column and the card map', () => {
-    const next = boardReducer(stateWithColumns(), { type: 'DELETE_CARD', cardId: 'c1' });
+    const next = appReducer(stateWithColumns(), { type: 'DELETE_CARD', cardId: 'c1' });
     expect(next.board.columns[0]?.cardIds).toEqual([]);
     expect(next.board.cards.c1).toBeUndefined();
   });

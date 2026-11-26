@@ -1,0 +1,51 @@
+.region {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 60;
+  width: min(calc(100vw - 32px), 460px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.6rem 0.6rem 1rem;
+  border-radius: var(--radius);
+  background: var(--toast-bg);
+  color: var(--toast-fg);
+  box-shadow: var(--shadow-lg);
+  pointer-events: auto;
+  animation: slide-up 160ms ease-out;
+}
+
+.error {
+  border-left: 5px solid var(--toast-error);
+}
+
+.success {
+  border-left: 5px solid var(--toast-success);
+}
+
+.message {
+  flex: 1;
+  font-size: 0.92rem;
+}
+
+.close {
+  color: inherit;
+}
+
+.close:hover {
+  background: rgb(255 255 255 / 0.12);
+  color: inherit;
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

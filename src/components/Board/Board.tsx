@@ -4,6 +4,7 @@ import { actions } from '../../state/actions';
 import type { CardInput } from '../../types';
 import { findColumnOfCard, getColumnCards, visibleIndexToColumnIndex } from '../../utils/board';
 import { focusCardControl } from '../../utils/focus';
+import { filterCards, getBoardStats, hasActiveFilters, type Filters } from '../../utils/filter';
 import { useDragAndDrop } from '../../hooks/useDragAndDrop';
 import { toLocalISODate } from '../../utils/date';
 import { LIMITS } from '../../utils/text';
@@ -15,7 +16,11 @@ import styles from './Board.module.css';
 /** Which card form is open: creating a card in a column, or editing an existing card. */
 type Editor = { mode: 'create'; columnId: string } | { mode: 'edit'; cardId: string } | null;
 
-export function Board() {
+interface BoardProps {
+  filters: Filters;
+}
+
+export function Board({ filters }: BoardProps) {
   const { state, dispatch } = useBoard();
   const { board } = state;
   const [newColumnTitle, setNewColumnTitle] = useState('');
@@ -36,9 +41,12 @@ export function Board() {
     setEditor(null);
   }
 
+  // Filtering never changes the stored order; it only decides which cards are rendered.
   const visibleCards = new Map(
-    board.columns.map((column) => [column.id, getColumnCards(board, column)]),
+    board.columns.map((column) => [column.id, filterCards(getColumnCards(board, column), filters)]),
   );
+  const stats = getBoardStats(board, today);
+  const filtering = hasActiveFilters(filters);
 
   /** Shared by drag-and-drop and the keyboard Move menu. `displayIndex` is among visible cards. */
   function moveCardTo(cardId: string, toColumnId: string, displayIndex: number) {
@@ -62,6 +70,8 @@ export function Board() {
           key={column.id}
           column={column}
           cards={visibleCards.get(column.id) ?? []}
+          stats={stats.byColumn[column.id] ?? { total: 0, overdue: 0 }}
+          filtering={filtering}
           today={today}
           allColumns={columnOptions}
           dragState={dragState}

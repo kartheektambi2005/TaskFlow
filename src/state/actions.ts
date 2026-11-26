@@ -1,5 +1,7 @@
-import type { Action, CardInput } from '../types';
+import type { Action, CardInput, Notice } from '../types';
 import { createId } from '../utils/id';
+
+let noticeCounter = 0;
 
 /** Action creators: the only place that generates ids or timestamps. */
 export const actions = {
@@ -28,4 +30,10 @@ export const actions = {
     toColumnId,
     toIndex,
   }),
+
+  notify: (message: string, tone: Notice['tone'] = 'info'): Action => ({
+    type: 'NOTIFY',
+    notice: { id: ++noticeCounter, message, tone },
+  }),
+  dismissNotice: (id: number): Action => ({ type: 'DISMISS_NOTICE', id }),
 };

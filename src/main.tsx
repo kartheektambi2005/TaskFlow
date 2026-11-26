@@ -1,7 +1,8 @@
+// Global styles first, so component CSS modules (imported by App) can override them.
+import './styles/global.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
-import './styles/global.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Root element #root not found.');

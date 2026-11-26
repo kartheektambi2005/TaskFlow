@@ -29,11 +29,20 @@ export interface Board {
   cards: Record<string, Card>;
 }
 
-export interface AppState {
-  board: Board;
+/** A short message for the user, shown in the toast. */
+export interface Notice {
+  id: number;
+  message: string;
+  tone: 'info' | 'success' | 'error';
 }
 
-export type Action =
+export interface AppState {
+  board: Board;
+  notice: Notice | null;
+}
+
+/** Actions that change the board itself. */
+export type BoardAction =
   | { type: 'ADD_COLUMN'; id: string; title: string }
   | { type: 'RENAME_COLUMN'; columnId: string; title: string }
   | { type: 'DELETE_COLUMN'; columnId: string }
@@ -41,3 +50,6 @@ export type Action =
   | { type: 'UPDATE_CARD'; cardId: string; changes: CardInput }
   | { type: 'DELETE_CARD'; cardId: string }
   | { type: 'MOVE_CARD'; cardId: string; toColumnId: string; toIndex: number };
+
+export type Action =
+  BoardAction | { type: 'NOTIFY'; notice: Notice } | { type: 'DISMISS_NOTICE'; id: number };

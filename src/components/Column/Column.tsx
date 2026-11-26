@@ -8,6 +8,7 @@ import { Card } from '../Card/Card';
 import { ConfirmDialog } from '../Dialog/ConfirmDialog';
 import { Icon } from '../Icon/Icon';
 import type { MoveMenuItem } from '../MoveMenu/MoveMenu';
+import type { ColumnStats } from '../../utils/filter';
 import type { CardDragProps, ColumnDropProps, DragState } from '../../hooks/useDragAndDrop';
 import styles from './Column.module.css';
 
@@ -15,6 +16,9 @@ interface ColumnProps {
   column: ColumnType;
   /** The cards to render, in order (already filtered in phase 4). */
   cards: CardType[];
+  stats: ColumnStats;
+  /** True when search/filters hide some cards. */
+  filtering: boolean;
   today: string;
   /** Every column, used to build the "Move to…" options. */
   allColumns: readonly Pick<ColumnType, 'id' | 'title'>[];
@@ -30,6 +34,8 @@ interface ColumnProps {
 export function Column({
   column,
   cards,
+  stats,
+  filtering,
   today,
   allColumns,
   dragState,
@@ -125,9 +131,15 @@ export function Column({
         ) : (
           <h2 id={headingId} className={styles.title}>
             {column.title}
-            <span className={styles.count} aria-label={`${cards.length} cards`}>
-              {cards.length}
+            <span
+              className={styles.count}
+              aria-label={
+                filtering ? `${cards.length} of ${stats.total} cards shown` : `${stats.total} cards`
+              }
+            >
+              {filtering ? `${cards.length}/${stats.total}` : stats.total}
             </span>
+            {stats.overdue > 0 && <span className={styles.overdue}>{stats.overdue} overdue</span>}
           </h2>
         )}
 
@@ -177,7 +189,11 @@ export function Column({
           );
         })}
       </ul>
-      {cards.length === 0 && <p className={styles.empty}>Drop cards here</p>}
+      {cards.length === 0 && (
+        <p className={styles.empty}>
+          {filtering && stats.total > 0 ? 'No matching cards' : 'Drop cards here'}
+        </p>
+      )}
 
       <button
         type="button"
@@ -192,8 +208,8 @@ export function Column({
         <ConfirmDialog
           title="Delete column?"
           message={
-            cards.length > 0
-              ? `"${column.title}" and its ${cards.length} card(s) will be deleted.`
+            stats.total > 0
+              ? `"${column.title}" and its ${stats.total} card(s) will be deleted.`
               : `"${column.title}" will be deleted.`
           }
           confirmLabel="Delete column"
