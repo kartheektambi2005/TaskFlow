@@ -1,0 +1,31 @@
+.board {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  height: 100%;
+  padding: 1rem 16px 1.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+}
+
+.addColumn {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 var(--column-width);
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  scroll-snap-align: start;
+}
+
+.addColumn button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.addLabel {
+  font-size: 0.9rem;
+  font-weight: 600;
+}

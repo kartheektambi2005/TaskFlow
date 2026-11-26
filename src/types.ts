@@ -1,0 +1,39 @@
+export type Priority = 'low' | 'medium' | 'high';
+
+export const PRIORITIES: readonly Priority[] = ['low', 'medium', 'high'];
+
+export interface Card {
+  id: string;
+  title: string;
+  description: string;
+  priority: Priority;
+  /** Local calendar date in `YYYY-MM-DD` format, or `null` when there is no due date. */
+  dueDate: string | null;
+  labels: string[];
+  createdAt: number;
+}
+
+/** The editable fields of a card (everything the user types in the card form). */
+export type CardInput = Omit<Card, 'id' | 'createdAt'>;
+
+export interface Column {
+  id: string;
+  title: string;
+  /** Card order lives here: the column owns the ordering, the card record owns the data. */
+  cardIds: string[];
+}
+
+/** The persisted, exportable part of the app state. */
+export interface Board {
+  columns: Column[];
+  cards: Record<string, Card>;
+}
+
+export interface AppState {
+  board: Board;
+}
+
+export type Action =
+  | { type: 'ADD_COLUMN'; id: string; title: string }
+  | { type: 'RENAME_COLUMN'; columnId: string; title: string }
+  | { type: 'DELETE_COLUMN'; columnId: string };
