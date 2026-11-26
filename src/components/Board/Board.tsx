@@ -2,7 +2,9 @@ import { useState, type FormEvent } from 'react';
 import { useBoard } from '../../state/BoardContext';
 import { actions } from '../../state/actions';
 import type { CardInput } from '../../types';
-import { findColumnOfCard, getColumnCards } from '../../utils/board';
+import { findColumnOfCard, getColumnCards, visibleIndexToColumnIndex } from '../../utils/board';
+import { focusCardControl } from '../../utils/focus';
+import { useDragAndDrop } from '../../hooks/useDragAndDrop';
 import { toLocalISODate } from '../../utils/date';
 import { LIMITS } from '../../utils/text';
 import { CardModal } from '../CardModal/CardModal';
@@ -34,16 +36,43 @@ export function Board() {
     setEditor(null);
   }
 
+  const visibleCards = new Map(
+    board.columns.map((column) => [column.id, getColumnCards(board, column)]),
+  );
+
+  /** Shared by drag-and-drop and the keyboard Move menu. `displayIndex` is among visible cards. */
+  function moveCardTo(cardId: string, toColumnId: string, displayIndex: number) {
+    const column = board.columns.find((c) => c.id === toColumnId);
+    if (!column) return;
+    const visibleIds = (visibleCards.get(toColumnId) ?? []).map((card) => card.id);
+    const index = visibleIndexToColumnIndex(column.cardIds, visibleIds, displayIndex);
+    dispatch(actions.moveCard(cardId, toColumnId, index));
+  }
+
+  const { dragState, getCardProps, getColumnProps } = useDragAndDrop((cardId, target) =>
+    moveCardTo(cardId, target.columnId, target.index),
+  );
+
+  const columnOptions = board.columns.map(({ id, title }) => ({ id, title }));
+
   return (
     <div className={styles.board}>
       {board.columns.map((column) => (
         <Column
           key={column.id}
           column={column}
-          cards={getColumnCards(board, column)}
+          cards={visibleCards.get(column.id) ?? []}
           today={today}
+          allColumns={columnOptions}
+          dragState={dragState}
+          dropProps={getColumnProps(column.id)}
+          getCardProps={getCardProps}
           onAddCard={(columnId) => setEditor({ mode: 'create', columnId })}
           onEditCard={(cardId) => setEditor({ mode: 'edit', cardId })}
+          onMoveCard={(cardId, toColumnId, index) => {
+            moveCardTo(cardId, toColumnId, index);
+            focusCardControl(cardId);
+          }}
         />
       ))}
 

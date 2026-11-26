@@ -2,6 +2,7 @@ import type { Action, AppState, Board } from '../types';
 import { cleanText, LIMITS } from '../utils/text';
 import { createDefaultBoard } from '../utils/defaultBoard';
 import { sanitizeCardInput } from '../utils/card';
+import { moveCard } from '../utils/board';
 
 export function createInitialState(board: Board = createDefaultBoard()): AppState {
   return { board };
@@ -91,6 +92,11 @@ export function boardReducer(state: AppState, action: Action): AppState {
           cards,
         },
       };
+    }
+
+    case 'MOVE_CARD': {
+      const moved = moveCard(board, action.cardId, action.toColumnId, action.toIndex);
+      return moved === board ? state : { ...state, board: moved };
     }
 
     default: {

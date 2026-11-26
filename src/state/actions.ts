@@ -22,4 +22,10 @@ export const actions = {
     changes,
   }),
   deleteCard: (cardId: string): Action => ({ type: 'DELETE_CARD', cardId }),
+  moveCard: (cardId: string, toColumnId: string, toIndex: number): Action => ({
+    type: 'MOVE_CARD',
+    cardId,
+    toColumnId,
+    toIndex,
+  }),
 };

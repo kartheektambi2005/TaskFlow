@@ -7,17 +7,38 @@ import { isDoneColumn } from '../../utils/board';
 import { Card } from '../Card/Card';
 import { ConfirmDialog } from '../Dialog/ConfirmDialog';
 import { Icon } from '../Icon/Icon';
+import type { MoveMenuItem } from '../MoveMenu/MoveMenu';
+import type { CardDragProps, ColumnDropProps, DragState } from '../../hooks/useDragAndDrop';
 import styles from './Column.module.css';
 
 interface ColumnProps {
   column: ColumnType;
+  /** The cards to render, in order (already filtered in phase 4). */
   cards: CardType[];
   today: string;
+  /** Every column, used to build the "Move to…" options. */
+  allColumns: readonly Pick<ColumnType, 'id' | 'title'>[];
+  dragState: DragState;
+  dropProps: ColumnDropProps;
+  getCardProps: (cardId: string) => CardDragProps;
   onAddCard: (columnId: string) => void;
   onEditCard: (cardId: string) => void;
+  /** `index` is a display index among `cards` (see `moveCard` in utils/board.ts). */
+  onMoveCard: (cardId: string, toColumnId: string, index: number) => void;
 }
 
-export function Column({ column, cards, today, onAddCard, onEditCard }: ColumnProps) {
+export function Column({
+  column,
+  cards,
+  today,
+  allColumns,
+  dragState,
+  dropProps,
+  getCardProps,
+  onAddCard,
+  onEditCard,
+  onMoveCard,
+}: ColumnProps) {
   const { dispatch } = useBoard();
   const headingId = useId();
   const [isRenaming, setIsRenaming] = useState(false);
@@ -42,8 +63,43 @@ export function Column({ column, cards, today, onAddCard, onEditCard }: ColumnPr
     finishRename(true);
   }
 
+  const dropIndex =
+    dragState.dropTarget?.columnId === column.id ? dragState.dropTarget.index : null;
+
+  function buildMoveItems(card: CardType, index: number): MoveMenuItem[] {
+    const items: MoveMenuItem[] = [];
+    if (index > 0) {
+      items.push({
+        key: 'up',
+        label: 'Move up',
+        onSelect: () => onMoveCard(card.id, column.id, index - 1),
+      });
+    }
+    if (index < cards.length - 1) {
+      // Display index semantics: "insert before the card after my next neighbour".
+      items.push({
+        key: 'down',
+        label: 'Move down',
+        onSelect: () => onMoveCard(card.id, column.id, index + 2),
+      });
+    }
+    for (const target of allColumns) {
+      if (target.id === column.id) continue;
+      items.push({
+        key: target.id,
+        label: `Move to ${target.title}`,
+        onSelect: () => onMoveCard(card.id, target.id, Number.MAX_SAFE_INTEGER),
+      });
+    }
+    return items;
+  }
+
   return (
-    <section className={styles.column} aria-labelledby={headingId}>
+    <section
+      className={`${styles.column} ${dropIndex !== null ? styles.dragOver : ''}`}
+      aria-labelledby={headingId}
+      {...dropProps}
+    >
       <header className={styles.header}>
         {isRenaming ? (
           <form className={styles.renameForm} onSubmit={handleRenameSubmit}>
@@ -98,19 +154,30 @@ export function Column({ column, cards, today, onAddCard, onEditCard }: ColumnPr
         )}
       </header>
 
-      <ul className={styles.list}>
-        {cards.map((card) => (
-          <li key={card.id}>
-            <Card
-              card={card}
-              today={today}
-              trackOverdue={!isDoneColumn(column.title)}
-              onEdit={onEditCard}
-            />
-          </li>
-        ))}
+      <ul
+        className={`${styles.list} ${dropIndex !== null && cards.length === 0 ? styles.dropEmpty : ''}`}
+      >
+        {cards.map((card, index) => {
+          const classes = [
+            styles.item,
+            dragState.draggingId === card.id ? styles.dragging : '',
+            dropIndex === index ? styles.dropBefore : '',
+            dropIndex === cards.length && index === cards.length - 1 ? styles.dropAfter : '',
+          ];
+          return (
+            <li key={card.id} className={classes.join(' ')} {...getCardProps(card.id)}>
+              <Card
+                card={card}
+                today={today}
+                trackOverdue={!isDoneColumn(column.title)}
+                onEdit={onEditCard}
+                moveItems={buildMoveItems(card, index)}
+              />
+            </li>
+          );
+        })}
       </ul>
-      {cards.length === 0 && <p className={styles.empty}>No cards yet</p>}
+      {cards.length === 0 && <p className={styles.empty}>Drop cards here</p>}
 
       <button
         type="button"

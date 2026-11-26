@@ -61,9 +61,57 @@
   gap: 0.6rem;
   min-height: 2.5rem;
   margin: 0;
-  padding: 0.15rem;
+  /* Room for the drop indicator above the first / below the last card. */
+  padding: 0.5rem 0.15rem;
   overflow-y: auto;
   list-style: none;
+}
+
+/* ---- Drag and drop feedback ---- */
+.dragOver {
+  border-color: var(--drop);
+  background: var(--accent-soft);
+}
+
+.item {
+  position: relative;
+  cursor: grab;
+}
+
+.item:active {
+  cursor: grabbing;
+}
+
+.dragging {
+  opacity: 0.45;
+}
+
+/* The drop indicator is drawn with pseudo-elements so it never shifts the layout
+   (a shifting layout would move the card midpoints and make the indicator flicker). */
+.dropBefore::before,
+.dropAfter::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--drop);
+  pointer-events: none;
+}
+
+.dropBefore::before {
+  top: -7px;
+}
+
+.dropAfter::after {
+  bottom: -7px;
+}
+
+.dropEmpty {
+  outline: 2px dashed var(--drop);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
 }
 
 .addCard {

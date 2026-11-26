@@ -5,6 +5,7 @@ import { actions } from '../../state/actions';
 import { formatDueDate, isOverdue } from '../../utils/date';
 import { ConfirmDialog } from '../Dialog/ConfirmDialog';
 import { Icon } from '../Icon/Icon';
+import { MoveMenu, type MoveMenuItem } from '../MoveMenu/MoveMenu';
 import styles from './Card.module.css';
 
 interface CardProps {
@@ -13,11 +14,12 @@ interface CardProps {
   /** Overdue only matters for unfinished work, so the Done column turns it off. */
   trackOverdue: boolean;
   onEdit: (cardId: string) => void;
+  moveItems: MoveMenuItem[];
 }
 
 const PRIORITY_LABEL = { low: 'Low', medium: 'Medium', high: 'High' } as const;
 
-export function Card({ card, today, trackOverdue, onEdit }: CardProps) {
+export function Card({ card, today, trackOverdue, onEdit, moveItems }: CardProps) {
   const { dispatch } = useBoard();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const overdue = trackOverdue && isOverdue(card.dueDate, today);
@@ -30,6 +32,7 @@ export function Card({ card, today, trackOverdue, onEdit }: CardProps) {
           {PRIORITY_LABEL[card.priority]}
         </span>
         <div className={styles.actions}>
+          <MoveMenu cardTitle={card.title} items={moveItems} />
           <button
             type="button"
             className="icon-btn"

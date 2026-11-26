@@ -39,4 +39,5 @@ export type Action =
   | { type: 'DELETE_COLUMN'; columnId: string }
   | { type: 'ADD_CARD'; columnId: string; card: Card }
   | { type: 'UPDATE_CARD'; cardId: string; changes: CardInput }
-  | { type: 'DELETE_CARD'; cardId: string };
+  | { type: 'DELETE_CARD'; cardId: string }
+  | { type: 'MOVE_CARD'; cardId: string; toColumnId: string; toIndex: number };
