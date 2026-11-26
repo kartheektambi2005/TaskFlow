@@ -67,6 +67,9 @@ function AppShell() {
 
   return (
     <div className={styles.app}>
+      <a className={styles.skipLink} href="#board">
+        Skip to board
+      </a>
       <Toolbar
         search={search}
         onSearchChange={setSearch}
@@ -90,8 +93,7 @@ function AppShell() {
         theme={theme}
         onToggleTheme={toggleTheme}
       />
-      <main className={styles.main}>
-        <h2 className="visually-hidden">Board</h2>
+      <main id="board" className={styles.main} aria-label="Board" tabIndex={-1}>
         <Board filters={filters} />
       </main>
       <Toast notice={state.notice} onDismiss={dismissNotice} onUndo={undo} />

@@ -34,6 +34,11 @@
   overflow-wrap: anywhere;
 }
 
+.name {
+  font-size: inherit;
+  overflow-wrap: anywhere;
+}
+
 .count {
   flex: none;
   min-width: 1.6rem;

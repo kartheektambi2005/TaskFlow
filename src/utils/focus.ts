@@ -14,3 +14,8 @@ export function focusCardControl(cardId: string, selector = '[data-move-button]'
     target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
 }
+
+/** Focuses the first element matching `selector` (inside `scope`) after React re-renders. */
+export function focusLater(selector: string, scope: ParentNode = document): void {
+  setTimeout(() => scope.querySelector<HTMLElement>(selector)?.focus(), 0);
+}

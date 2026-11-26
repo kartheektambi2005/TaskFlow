@@ -1,4 +1,8 @@
 .board {
+  /* A positioning context, so absolutely positioned descendants (e.g. visually hidden
+     screen-reader text in off-screen columns) are clipped by this scroller instead of
+     widening the whole page on mobile. */
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 1rem;

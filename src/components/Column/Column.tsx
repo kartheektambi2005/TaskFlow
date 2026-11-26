@@ -4,6 +4,7 @@ import { useBoard } from '../../state/BoardContext';
 import { actions } from '../../state/actions';
 import { LIMITS } from '../../utils/text';
 import { isDoneColumn } from '../../utils/board';
+import { focusLater } from '../../utils/focus';
 import { Card } from '../Card/Card';
 import { ConfirmDialog } from '../Dialog/ConfirmDialog';
 import { Icon } from '../Icon/Icon';
@@ -129,18 +130,23 @@ export function Column({
             />
           </form>
         ) : (
-          <h2 id={headingId} className={styles.title}>
-            {column.title}
-            <span
-              className={styles.count}
-              aria-label={
-                filtering ? `${cards.length} of ${stats.total} cards shown` : `${stats.total} cards`
-              }
-            >
-              {filtering ? `${cards.length}/${stats.total}` : stats.total}
+          <div className={styles.title}>
+            {/* The heading holds only the name, so the section is labelled "To Do", not "To Do 3". */}
+            <h2 id={headingId} className={styles.name}>
+              {column.title}
+            </h2>
+            <span className={styles.count}>
+              <span aria-hidden="true">
+                {filtering ? `${cards.length}/${stats.total}` : stats.total}
+              </span>
+              <span className="visually-hidden">
+                {filtering
+                  ? `${cards.length} of ${stats.total} cards shown`
+                  : `${stats.total} cards`}
+              </span>
             </span>
             {stats.overdue > 0 && <span className={styles.overdue}>{stats.overdue} overdue</span>}
-          </h2>
+          </div>
         )}
 
         {!isRenaming && (
@@ -198,6 +204,7 @@ export function Column({
       <button
         type="button"
         className={`btn btn-ghost ${styles.addCard}`}
+        data-add-card
         onClick={() => onAddCard(column.id)}
       >
         <Icon name="plus" size={16} /> Add card
@@ -217,6 +224,8 @@ export function Column({
           onConfirm={() => {
             setConfirmingDelete(false);
             dispatch(actions.deleteColumn(column.id));
+            // The column (and the button that had focus) is gone; continue from "Add a column".
+            focusLater('#new-column');
           }}
         />
       )}

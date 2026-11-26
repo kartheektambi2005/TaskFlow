@@ -8,3 +8,25 @@
   flex: 1;
   min-height: 0;
 }
+
+.main:focus {
+  outline: none;
+}
+
+/* Hidden until focused with the keyboard, then shown at the top-left. */
+.skipLink {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-bg);
+  color: var(--accent-on);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skipLink:focus {
+  transform: none;
+}

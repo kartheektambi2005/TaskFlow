@@ -40,6 +40,12 @@ export function useFocusTrap(
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const getFocusable = () => Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE));
 
+    // Make the page behind the dialog inert: it cannot be focused, clicked or read by
+    // screen readers while the dialog is open. (The dialog is portalled outside #root.)
+    const appRoot = document.getElementById('root');
+    const shouldInert = appRoot !== null && !appRoot.contains(container) && !appRoot.inert;
+    if (shouldInert) appRoot.inert = true;
+
     (initialFocusRef?.current ?? getFocusable()[0] ?? container).focus();
 
     function handleKeyDown(event: KeyboardEvent) {
@@ -69,6 +75,7 @@ export function useFocusTrap(
     container.addEventListener('keydown', handleKeyDown);
     return () => {
       container.removeEventListener('keydown', handleKeyDown);
+      if (shouldInert) appRoot.inert = false;
       if (previouslyFocused?.isConnected) previouslyFocused.focus();
     };
   }, [containerRef, initialFocusRef]);

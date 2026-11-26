@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Card as CardType } from '../../types';
 import { useBoard } from '../../state/BoardContext';
 import { actions } from '../../state/actions';
 import { formatDueDate, isOverdue } from '../../utils/date';
+import { focusLater } from '../../utils/focus';
 import { ConfirmDialog } from '../Dialog/ConfirmDialog';
 import { Icon } from '../Icon/Icon';
 import { MoveMenu, type MoveMenuItem } from '../MoveMenu/MoveMenu';
@@ -22,10 +23,15 @@ const PRIORITY_LABEL = { low: 'Low', medium: 'Medium', high: 'High' } as const;
 export function Card({ card, today, trackOverdue, onEdit, moveItems }: CardProps) {
   const { dispatch } = useBoard();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const articleRef = useRef<HTMLElement>(null);
   const overdue = trackOverdue && isOverdue(card.dueDate, today);
 
   return (
-    <article className={`${styles.card} ${overdue ? styles.overdue : ''}`} data-card-id={card.id}>
+    <article
+      ref={articleRef}
+      className={`${styles.card} ${overdue ? styles.overdue : ''}`}
+      data-card-id={card.id}
+    >
       <div className={styles.top}>
         <span className={`${styles.priority} ${styles[card.priority]}`}>
           <span className="visually-hidden">Priority: </span>
@@ -89,7 +95,10 @@ export function Card({ card, today, trackOverdue, onEdit, moveItems }: CardProps
           onCancel={() => setConfirmingDelete(false)}
           onConfirm={() => {
             setConfirmingDelete(false);
+            // Remember where to put focus before the card disappears: its column's Add card button.
+            const column = articleRef.current?.closest('section');
             dispatch(actions.deleteCard(card.id));
+            if (column) focusLater('[data-add-card]', column);
           }}
         />
       )}
