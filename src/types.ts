@@ -29,16 +29,29 @@ export interface Board {
   cards: Record<string, Card>;
 }
 
+export type NoticeTone = 'info' | 'success' | 'error';
+
 /** A short message for the user, shown in the toast. */
 export interface Notice {
   id: number;
   message: string;
-  tone: 'info' | 'success' | 'error';
+  tone: NoticeTone;
+  /** True when the toast should offer an Undo button for the last change. */
+  undoable: boolean;
+}
+
+/** Snapshot taken before the last delete, move or import, so it can be reverted. */
+export interface UndoEntry {
+  previous: Board;
+  label: string;
 }
 
 export interface AppState {
   board: Board;
+  undo: UndoEntry | null;
   notice: Notice | null;
+  /** Incrementing counter so every notice gets a unique id without impure code in the reducer. */
+  noticeCount: number;
 }
 
 /** Actions that change the board itself. */
@@ -49,7 +62,11 @@ export type BoardAction =
   | { type: 'ADD_CARD'; columnId: string; card: Card }
   | { type: 'UPDATE_CARD'; cardId: string; changes: CardInput }
   | { type: 'DELETE_CARD'; cardId: string }
-  | { type: 'MOVE_CARD'; cardId: string; toColumnId: string; toIndex: number };
+  | { type: 'MOVE_CARD'; cardId: string; toColumnId: string; toIndex: number }
+  | { type: 'IMPORT_BOARD'; board: Board };
 
 export type Action =
-  BoardAction | { type: 'NOTIFY'; notice: Notice } | { type: 'DISMISS_NOTICE'; id: number };
+  | BoardAction
+  | { type: 'UNDO' }
+  | { type: 'NOTIFY'; message: string; tone: NoticeTone }
+  | { type: 'DISMISS_NOTICE'; id: number };

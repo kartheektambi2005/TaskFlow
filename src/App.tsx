@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BoardProvider } from './state/BoardProvider';
 import { useBoard } from './state/BoardContext';
 import { actions } from './state/actions';
@@ -46,6 +46,24 @@ function AppShell() {
     (id: number) => dispatch(actions.dismissNotice(id)),
     [dispatch],
   );
+  const undo = useCallback(() => dispatch(actions.undo()), [dispatch]);
+
+  // Ctrl+Z / Cmd+Z undoes the last delete or move while its toast is showing,
+  // but never hijacks undo inside a text field.
+  const canUndo = state.undo !== null;
+  useEffect(() => {
+    if (!canUndo) return;
+    function handleKeyDown(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null;
+      const typing = target?.closest('input, textarea, select, [contenteditable="true"]');
+      if (typing || event.shiftKey || event.key.toLowerCase() !== 'z') return;
+      if (!(event.ctrlKey || event.metaKey)) return;
+      event.preventDefault();
+      undo();
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [canUndo, undo]);
 
   return (
     <div className={styles.app}>
@@ -76,7 +94,7 @@ function AppShell() {
         <h2 className="visually-hidden">Board</h2>
         <Board filters={filters} />
       </main>
-      <Toast notice={state.notice} onDismiss={dismissNotice} />
+      <Toast notice={state.notice} onDismiss={dismissNotice} onUndo={undo} />
     </div>
   );
 }

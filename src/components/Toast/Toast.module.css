@@ -34,12 +34,29 @@
   font-size: 0.92rem;
 }
 
+.undo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 32px;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+}
+
+.undo:hover {
+  background: rgb(127 127 127 / 0.2);
+}
+
 .close {
   color: inherit;
 }
 
 .close:hover {
-  background: rgb(255 255 255 / 0.12);
+  background: rgb(127 127 127 / 0.2);
   color: inherit;
 }
 

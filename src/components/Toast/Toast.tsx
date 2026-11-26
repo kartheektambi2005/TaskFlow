@@ -6,6 +6,7 @@ import styles from './Toast.module.css';
 interface ToastProps {
   notice: Notice | null;
   onDismiss: (id: number) => void;
+  onUndo: () => void;
   /** How long the toast stays before hiding itself. Paused while hovered or focused. */
   durationMs?: number;
 }
@@ -14,7 +15,7 @@ interface ToastProps {
  * The live region is always in the DOM (screen readers only announce changes to a region that
  * already exists); the toast content appears inside it.
  */
-export function Toast({ notice, onDismiss, durationMs = 6000 }: ToastProps) {
+export function Toast({ notice, onDismiss, onUndo, durationMs = 8000 }: ToastProps) {
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
@@ -35,6 +36,11 @@ export function Toast({ notice, onDismiss, durationMs = 6000 }: ToastProps) {
           onBlur={() => setPaused(false)}
         >
           <p className={styles.message}>{notice.message}</p>
+          {notice.undoable && (
+            <button type="button" className={styles.undo} onClick={onUndo}>
+              <Icon name="undo" size={16} /> Undo
+            </button>
+          )}
           <button
             type="button"
             className={`icon-btn ${styles.close}`}

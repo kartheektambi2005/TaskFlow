@@ -5,6 +5,7 @@ import type { Theme } from '../../hooks/useTheme';
 import { collectLabels, getBoardStats } from '../../utils/filter';
 import { toLocalISODate } from '../../utils/date';
 import { Icon } from '../Icon/Icon';
+import { ImportExport } from './ImportExport';
 import styles from './Toolbar.module.css';
 
 interface ToolbarProps {
@@ -50,15 +51,18 @@ export function Toolbar({
         <h1 className={styles.name}>TaskFlow</h1>
       </div>
 
-      <button
-        type="button"
-        className={`icon-btn ${styles.themeToggle}`}
-        onClick={onToggleTheme}
-        aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-        title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
-      >
-        <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
-      </button>
+      <div className={styles.actions}>
+        <ImportExport />
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={onToggleTheme}
+          aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+        >
+          <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+        </button>
+      </div>
 
       <div className={styles.controls} role="search">
         <div className={styles.search}>
