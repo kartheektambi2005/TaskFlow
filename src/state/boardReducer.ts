@@ -1,6 +1,7 @@
 import type { Action, AppState, Board } from '../types';
 import { cleanText, LIMITS } from '../utils/text';
 import { createDefaultBoard } from '../utils/defaultBoard';
+import { sanitizeCardInput } from '../utils/card';
 
 export function createInitialState(board: Board = createDefaultBoard()): AppState {
   return { board };
@@ -46,6 +47,49 @@ export function boardReducer(state: AppState, action: Action): AppState {
       return {
         ...state,
         board: { columns: board.columns.filter((c) => c.id !== action.columnId), cards },
+      };
+    }
+
+    case 'ADD_CARD': {
+      const input = sanitizeCardInput(action.card);
+      const column = board.columns.find((c) => c.id === action.columnId);
+      if (!input || !column || board.cards[action.card.id]) return state;
+      const card = { ...input, id: action.card.id, createdAt: action.card.createdAt };
+      return {
+        ...state,
+        board: {
+          columns: board.columns.map((c) =>
+            c.id === column.id ? { ...c, cardIds: [...c.cardIds, card.id] } : c,
+          ),
+          cards: { ...board.cards, [card.id]: card },
+        },
+      };
+    }
+
+    case 'UPDATE_CARD': {
+      const existing = board.cards[action.cardId];
+      const changes = sanitizeCardInput(action.changes);
+      if (!existing || !changes) return state;
+      return {
+        ...state,
+        board: { ...board, cards: { ...board.cards, [existing.id]: { ...existing, ...changes } } },
+      };
+    }
+
+    case 'DELETE_CARD': {
+      if (!board.cards[action.cardId]) return state;
+      const cards = { ...board.cards };
+      delete cards[action.cardId];
+      return {
+        ...state,
+        board: {
+          columns: board.columns.map((c) =>
+            c.cardIds.includes(action.cardId)
+              ? { ...c, cardIds: c.cardIds.filter((id) => id !== action.cardId) }
+              : c,
+          ),
+          cards,
+        },
       };
     }
 

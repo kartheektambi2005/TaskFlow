@@ -36,4 +36,7 @@ export interface AppState {
 export type Action =
   | { type: 'ADD_COLUMN'; id: string; title: string }
   | { type: 'RENAME_COLUMN'; columnId: string; title: string }
-  | { type: 'DELETE_COLUMN'; columnId: string };
+  | { type: 'DELETE_COLUMN'; columnId: string }
+  | { type: 'ADD_CARD'; columnId: string; card: Card }
+  | { type: 'UPDATE_CARD'; cardId: string; changes: CardInput }
+  | { type: 'DELETE_CARD'; cardId: string };

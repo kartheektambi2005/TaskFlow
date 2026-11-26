@@ -18,10 +18,53 @@
   min-height: 28px;
 }
 
+.overdue {
+  border-left: 4px solid var(--overdue);
+}
+
+.actions {
+  display: flex;
+  gap: 0.1rem;
+  margin-right: -0.35rem;
+}
+
 .title {
   font-size: 0.98rem;
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+.titleButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: inherit;
+  text-align: left;
+}
+
+.titleButton:hover {
+  text-decoration: underline;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+}
+
+.due {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.overdueTag {
+  margin-left: 0.25rem;
+  color: var(--overdue);
+  font-weight: 700;
 }
 
 .description {

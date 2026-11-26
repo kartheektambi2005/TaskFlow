@@ -3,6 +3,7 @@ import type { Card as CardType, Column as ColumnType } from '../../types';
 import { useBoard } from '../../state/BoardContext';
 import { actions } from '../../state/actions';
 import { LIMITS } from '../../utils/text';
+import { isDoneColumn } from '../../utils/board';
 import { Card } from '../Card/Card';
 import { ConfirmDialog } from '../Dialog/ConfirmDialog';
 import { Icon } from '../Icon/Icon';
@@ -11,9 +12,12 @@ import styles from './Column.module.css';
 interface ColumnProps {
   column: ColumnType;
   cards: CardType[];
+  today: string;
+  onAddCard: (columnId: string) => void;
+  onEditCard: (cardId: string) => void;
 }
 
-export function Column({ column, cards }: ColumnProps) {
+export function Column({ column, cards, today, onAddCard, onEditCard }: ColumnProps) {
   const { dispatch } = useBoard();
   const headingId = useId();
   const [isRenaming, setIsRenaming] = useState(false);
@@ -97,11 +101,25 @@ export function Column({ column, cards }: ColumnProps) {
       <ul className={styles.list}>
         {cards.map((card) => (
           <li key={card.id}>
-            <Card card={card} />
+            <Card
+              card={card}
+              today={today}
+              trackOverdue={!isDoneColumn(column.title)}
+              onEdit={onEditCard}
+            />
           </li>
         ))}
       </ul>
       {cards.length === 0 && <p className={styles.empty}>No cards yet</p>}
+
+      <button
+        type="button"
+        className={`btn btn-ghost ${styles.addCard}`}
+        onClick={() => onAddCard(column.id)}
+      >
+        <Icon name="plus" size={16} /> Add card
+        <span className="visually-hidden"> to {column.title}</span>
+      </button>
 
       {confirmingDelete && (
         <ConfirmDialog

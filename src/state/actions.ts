@@ -1,4 +1,4 @@
-import type { Action } from '../types';
+import type { Action, CardInput } from '../types';
 import { createId } from '../utils/id';
 
 /** Action creators: the only place that generates ids or timestamps. */
@@ -10,4 +10,16 @@ export const actions = {
     title,
   }),
   deleteColumn: (columnId: string): Action => ({ type: 'DELETE_COLUMN', columnId }),
+
+  addCard: (columnId: string, input: CardInput): Action => ({
+    type: 'ADD_CARD',
+    columnId,
+    card: { ...input, id: createId('card'), createdAt: Date.now() },
+  }),
+  updateCard: (cardId: string, changes: CardInput): Action => ({
+    type: 'UPDATE_CARD',
+    cardId,
+    changes,
+  }),
+  deleteCard: (cardId: string): Action => ({ type: 'DELETE_CARD', cardId }),
 };
